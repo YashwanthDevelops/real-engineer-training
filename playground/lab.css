@@ -1,0 +1,94 @@
+@font-face{font-family:Jakarta;src:url(/plus-jakarta-sans.woff2);font-weight:200 800}
+@font-face{font-family:Plex;src:url(/ibm-plex-mono.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f8fc;color:#1c2034;font:500 15px/1.6 Jakarta,sans-serif;--violet:#6044df;--line:#e4e6ef;--grey:#666d83}
+.wrap{width:min(1060px,92%);margin:auto}
+.row,form,button,strong,nav,.task{display:flex;align-items:center;gap:10px}
+header{background:white;border-bottom:1px solid var(--line)}
+header .wrap{height:70px}
+strong{font-size:21px;letter-spacing:-1px;font-weight:800}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.logo{width:32px;height:32px;stroke:none}
+.crumb{border-left:1px solid var(--line);padding-left:22px;margin-left:12px;color:var(--grey);font-size:13px;font-weight:600}
+i{font-style:normal;margin:0 8px;color:#b2b5c3}
+button,input{font:inherit;color:inherit;background:none;border:0}
+button{font-size:14px;font-weight:650;cursor:pointer;color:#565d72;padding:8px;gap:7px;border-radius:8px}
+button:hover{background:#eeeafa;color:var(--violet)}
+button:disabled{opacity:.6;cursor:wait}
+#guide,#reset,#clear,#count{margin-left:auto}
+#guide{border:1px solid var(--line);padding:8px 13px;color:#363951}
+h1,h2{line-height:1.25;letter-spacing:-.045em;margin:0}
+h1{font-size:37px;font-weight:780}
+h2{font-size:21px}
+.intro{margin:32px 0 15px}
+nav{gap:24px;border-bottom:1px solid #daddeb;margin-bottom:24px;overflow:auto}
+nav button{border-radius:0;border-bottom:3px solid transparent;padding:12px 4px;white-space:nowrap}
+[aria-pressed=true]{color:var(--violet);border-color:currentColor}
+.grid{display:grid;grid-template-columns:1.27fr 1fr;gap:22px;align-items:start}
+section,aside,dialog{min-width:0;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 4px #24275106;padding:26px}
+.grid section{align-self:stretch}
+#count,#msg,footer{font-size:13px;color:var(--grey)}
+#create{margin:21px 0 12px}
+#title{flex:1;min-width:0;border:1px solid #d5d8e4;border-radius:9px;padding:0 14px;height:45px}
+#title::placeholder{color:#80869a}
+#create button{background:var(--violet);color:white;height:45px;padding:0 16px}
+#create button:hover{background:#4727c2}
+.taskrow{min-height:51px;border-bottom:1px solid #eff0f6}
+.task{cursor:pointer;overflow-wrap:anywhere;flex:1;gap:12px}
+.task input{appearance:none;border:1.5px solid #adb4c8;width:19px;height:19px;flex:none;margin:0;border-radius:6px;cursor:pointer}
+.task input:checked{background:var(--violet);border-color:transparent}
+.task input:checked:after{content:'';display:block;width:9px;height:5px;transform:rotate(-45deg);border:solid white;border-width:0 0 2px 2px;margin:4px 3px}
+:checked+span{text-decoration:line-through;color:var(--grey)}
+.remove{color:#8990a4}
+.remove:hover,.error,code.bad{color:#bb384a;background:#fff1f3}
+#msg{margin-top:16px}
+#msg.error{color:#ae2746}
+aside{align-self:stretch;position:relative;background:#efecff;border-color:#ddd7fd;padding-bottom:14px}
+.art{position:absolute;width:36%;height:auto;top:10px;right:14px;stroke:none}
+small{color:#6446d7;font:13px Plex;letter-spacing:1.1px}
+aside h2{margin-top:9px;width:65%;font-size:24px}
+p{margin:18px 0;color:#454967;line-height:1.65}
+aside details{border-top:1px solid #d8d3ef}
+summary{cursor:pointer;list-style:none;font-weight:650;font-size:14px;padding:11px 0;color:#5239ba}
+summary:after{content:'+';float:right;font-size:18px;line-height:1.2}
+[open]>summary:after{content:'−'}
+details p{margin-top:0}
+.panel{margin-top:22px;padding:0;overflow:hidden}
+.panel .row{padding:16px 24px}
+.panel .row>svg{color:var(--violet);width:23px;height:23px}
+#total{font:13px Plex;background:#eeebfc;color:#593acf;padding:3px 8px;border-radius:6px}
+.columns,#log summary{display:grid;align-items:center;grid-template-columns:20% 1fr 20% 16% 20px;padding:11px 26px;border-top:1px solid var(--line)}
+.columns{background:#fafbfe;color:var(--grey);font-size:13px;font-weight:650}
+#log{max-height:410px;overflow:auto}
+#log summary{color:#363f55;font:14px Plex;padding-block:14px}
+#log summary:hover{background:#faf9ff}
+#log summary:after{color:var(--grey)}
+#log code{order:0;grid-column:3;grid-row:1;justify-self:start;color:#097351;background:#e3f8ef;border-radius:6px;padding:3px 8px;font:13px Plex}
+#log code.bad{background:#ffe7ea;color:#ad243e}
+#log b{color:#1762c0;font-weight:500}
+#log .POST{color:#7142c1}
+#log .PATCH{color:#956020}
+#log .DELETE{color:#b53851}
+pre{background:#202338;color:#ebebfe;font:14px/1.6 Plex;white-space:pre-wrap;overflow-wrap:anywhere;padding:20px;margin:0}
+#log:empty:before{content:'Add a task to record a request.';display:block;padding:20px}
+footer{margin:16px 0 30px}
+dialog{width:min(460px,92%);color:inherit}
+dialog button{margin-left:auto;font-size:22px}
+dialog::backdrop{background:#17163666}
+li{margin:10px 0}
+@media(max-width:850px){
+.grid{grid-template-columns:1fr}.art{width:130px}.wrap{max-width:660px}
+}
+@media(max-width:600px){
+.crumb,nav svg{display:none}
+nav{gap:0;justify-content:space-between}
+nav button{font-size:12px;padding-inline:1px}
+section,aside{padding:17px}.panel .row{padding:12px}
+h1{font-size:28px}h2,aside h2{font-size:18px}
+.art{width:30%}
+.columns,#log summary{grid-template-columns:20% 1fr 17% 20% 10px;padding:12px 9px;font-size:11px}
+#log code{font-size:11px;padding:2px 4px}
+#guide,#create button,button{font-size:12px;padding-inline:6px}
+#title{padding:0 8px;font-size:14px}
+strong{font-size:18px}.logo{width:26px}.intro{margin-top:20px}
+}

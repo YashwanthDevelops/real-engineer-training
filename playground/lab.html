@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network lab | TaskFlow</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/lab.css">
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+<symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+</svg>
+<header><div class="wrap row">
+<strong><svg class="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#6446ef"/><path d="M7 15l5 5L23 9m-6 14 8-8" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/></svg>TaskFlow</strong>
+<span class="crumb">Day 01 <i>/</i> Mission 04</span>
+<button id="guide"><svg><path d="M3 5h18v14H3zM7 10l2 2-2 2m6 0h4"/></svg>DevTools guide</button>
+</div></header>
+<dialog id="help"><form method="dialog"><h2>Inspect a request</h2><button aria-label="Close guide">×</button></form>
+<ol><li>Open this page in Chrome or Edge. Press <kbd>F12</kbd>.</li><li>Open <b>Network</b> and select <b>Fetch/XHR</b>.</li><li>Turn on <b>Preserve log</b> and refresh.</li><li>Select <b>tasks</b>. Compare Headers, Response and Timing with the request log below.</li></ol>
+<p>Open Application, then Local Storage. Change scenarios and watch the value of <code>taskflow-mode</code>.</p></dialog>
+<main class="wrap">
+<div class="row intro"><h1>Network lab</h1><button id="reset"><svg><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg>Reset tasks</button></div>
+<nav aria-label="Scenario">
+<button value="normal"><svg><path d="M4 12h16m-6-6 6 6-6 6"/></svg>Normal</button>
+<button value="slow"><svg><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Slow save</button>
+<button value="fault"><svg><path d="M12 3 2 20h20zM12 10v4m0 3h.01"/></svg>Server error</button>
+<button value="mystery"><svg><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Mystery</button>
+</nav>
+<div class="grid">
+<section><div class="row"><h2>My tasks</h2><span id="count"></span></div>
+<form id="create"><input id="title" placeholder="What needs doing?" aria-label="Task title" maxlength="80" autocomplete="off"><button><svg><path d="M12 5v14M5 12h14"/></svg>Add task</button></form>
+<div id="tasks"></div><div id="msg" role="status"></div>
+</section>
+<aside>
+<svg class="art" viewBox="0 0 170 86" aria-hidden="true">
+<g stroke="#7558df" stroke-width="1.6" stroke-linejoin="round" fill="white">
+<path d="M8 18l47 9 5-4v34l-5 4-47-10z" fill="#bba9ff"/>
+<path d="M8 18l5-4 47 9-5 4zM8 18l47 9v34L8 51z"/>
+<path d="M8 27l47 9m-42-12 2 .4m2 .4 2 .4m2 .4 2 .4M21 37l-5 4 5 6m18-6 5 6-5 4m-6-14-6 14"/>
+<path d="M65 39q23-30 45-8M65 53q24 23 46-6" fill="none" stroke-dasharray="3 3"/>
+<path d="M104 32l6-1-2-6M66 59l-1-6 6 1" fill="none"/>
+<g id="box"><path d="M117 24l29-8 16 8v11l-29 8-16-8z" fill="#9c82fc"/><path d="M117 24l29-8 16 8-29 8zM133 32l29-8v11l-29 8z"/><path d="M138 36l3-1m3-1 3-1"/></g>
+<use href="#box" y="28"/><use href="#box" y="14"/><use href="#box"/>
+</g></svg>
+<small id="level"></small><h2 id="heading"></h2><p id="challenge"></p>
+<details id="hint"><summary>Show hint</summary><p id="clue"></p></details>
+<details id="solution"><summary>Check your reasoning</summary><p id="answer"></p></details>
+</aside></div>
+<section class="panel"><div class="row"><svg><use href="#pulse"/></svg><h2>Request log</h2><span id="total"></span><button id="clear"><svg><use href="#trash"/></svg>Clear log</button></div>
+<div class="columns"><span>Method</span><span>Path</span><span>Status</span><span>Time</span></div>
+<div id="log" aria-live="polite"></div></section>
+<footer>Expand a request to inspect its data. Tasks stay in memory until you reset the list or restart the server.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const lessons={
+normal:['Trace a save','Add "Learn databases" and mark it complete. Refresh the page. Which request tells you the task is still there?','Open the create request. Check Headers, Payload and Response. Compare the ID with the next GET.','POST creates the task (201). PATCH changes done (200). GET returns the stored task (200). Try an empty title for a 422 or delete a task for a 204.'],
+slow:['Find the delay','Add a task. Is most of the time spent waiting for the response or downloading the data?','Select the POST and open Timing. Compare it with a normal save.','The server waits about 1.8 seconds before saving. Look for Waiting for server response. Check that a second click is blocked while waiting.'],
+fault:['Read the failure','Try adding a task. What did the server return? Did anything get stored?','Compare the response body with the Console error. Refresh to check the task list.','The server returns 500 before writing. The input remains available. Switch to Normal and retry.'],
+mystery:['The vanishing task','Add a new task. Refresh. Why did the success message and the saved data disagree?','Compare the requests with a normal save. Inspect the POST response even if the screen says success.','The server rejected the save. The interface ignored the failure and displayed a temporary copy. A real fix should show the error and retain the draft.']
+}
+let tasks=[], mode='normal'
+const scenarios=document.querySelectorAll('nav button')
+$('guide').onclick=()=>$('help').showModal()
+function countRequests(){ $('total').textContent=$('log').childElementCount }
+function brief(){
+ scenarios.forEach(btn=>btn.setAttribute('aria-pressed',btn.value===mode))
+ ;['heading','challenge','clue','answer'].forEach((id,i)=>$(id).textContent=lessons[mode][i])
+ $('level').textContent='EXERCISE 0'+(Object.keys(lessons).indexOf(mode)+1)
+ $('hint').open=$('solution').open=false
+ try{localStorage.setItem('taskflow-mode',mode)}catch{}
+}
+try{const saved=localStorage.getItem('taskflow-mode');if(Object.hasOwn(lessons,saved))mode=saved}catch{}
+scenarios.forEach(btn=>btn.onclick=()=>{mode=btn.value;brief()})
+brief()
+function message(text,error=false){$('msg').textContent=text;$('msg').className=error?'error':''}
+async function request(method,path,body){
+ const start=performance.now(), headers={}
+ if(body)headers['Content-Type']='application/json'
+ if(path==='/api/tasks'&&method==='POST')headers['X-Lab-Mode']=mode
+ const response=await fetch(path,{method,headers,body:JSON.stringify(body)})
+ const data=response.status===204?null:await response.json()
+ const line=document.createElement('details')
+ line.innerHTML='<summary><code></code><b></b><span></span><time></time></summary><pre></pre>'
+ const code=line.querySelector('code')
+ code.textContent=response.status
+ if(!response.ok)code.className='bad'
+ line.querySelector('b').className=method
+ line.querySelector('b').textContent=method
+ line.querySelector('span').textContent=path
+ line.querySelector('time').textContent=Math.round(performance.now()-start)+' ms'
+ line.querySelector('pre').textContent='Request body\n'+(body?JSON.stringify(body,null,2):'No body')+'\n\nResponse\n'+(data===null?'No content':JSON.stringify(data,null,2))
+ $('log').prepend(line);countRequests()
+ if(!response.ok)throw Error(data.error)
+ return data
+}
+function render(){
+ $('count').textContent=tasks.filter(t=>t.done).length+' of '+tasks.length+' done'
+ $('tasks').replaceChildren()
+ for(const t of tasks){
+  const row=document.createElement('div')
+  row.className='row taskrow'
+  row.innerHTML='<label class="task"><input type="checkbox"><span></span></label><button class="remove"><svg><use href="#trash"/></svg></button>'
+  row.querySelector('span').textContent=t.title
+  const box=row.querySelector('input'),del=row.querySelector('button')
+  box.checked=t.done
+  box.onchange=()=>run(async()=>{Object.assign(t,await request('PATCH','/api/tasks/'+t.id,{done:box.checked}));message('Task updated.')})
+  del.setAttribute('aria-label','Delete '+t.title)
+  del.onclick=()=>run(async()=>{await request('DELETE','/api/tasks/'+t.id,{});tasks=tasks.filter(item=>item!==t);message('Task removed.')})
+  $('tasks').append(row)
+ }
+}
+async function run(action){
+ const controls=document.querySelectorAll('input,button,select')
+ controls.forEach(el=>el.disabled=true)
+ message('Waiting for server…')
+ try{await action()}catch(e){message(e.message,true);console.error(e)}
+ finally{controls.forEach(el=>el.disabled=false);render()}
+}
+$('create').onsubmit=e=>{
+ e.preventDefault()
+ run(async()=>{
+  const title=$('title').value
+  try{tasks.push(await request('POST','/api/tasks',{title}))}
+  catch(err){
+   if(mode!=='mystery'||err.message!=='Practice incident: storage unavailable.')throw err
+   // Deliberate false success for the debugging exercise.
+   tasks.push({id:'temporary',title,done:false})
+  }
+  $('title').value=''
+  message('Task saved.')
+ })
+}
+$('clear').onclick=()=>{$('log').replaceChildren();countRequests()}
+$('reset').onclick=()=>run(async()=>{tasks=await request('POST','/api/reset',{});$('title').value='';message('Practice tasks restored.')})
+run(async()=>{tasks=await request('GET','/api/tasks');message('Loaded '+tasks.length+' '+(tasks.length===1?'task.':'tasks.'))})
+</script></html>
