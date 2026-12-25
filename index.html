@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real Engineer / Field training</title>
+<style>
+*{box-sizing:border-box}body{background:#112823;color:#f9f5e6;font:17px/1.5 system-ui;margin:0 auto;padding:5vh 5%;max-width:920px}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+b,small{color:#c6f878;font:bold 14px monospace;letter-spacing:1px}h1{font-size:clamp(32px,6vw,55px);line-height:1.1;margin:16px 0}
+nav{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;margin:24px 0}
+button,textarea{border:0;border-radius:8px;font:inherit;padding:12px}button{background:#c6f878;color:#112823;cursor:pointer;font-weight:650}
+nav button{padding:9px 0;background:#28463e;color:white;font:15px monospace}nav .won{background:#c6f878;color:#112823}nav [aria-current=true]{outline:2px solid #ffad78;outline-offset:1px}
+article{background:#faf6e9;color:#142e27;padding:clamp(18px,4vw,36px);border-radius:18px;margin:20px 0}
+details{border-top:1px solid #ccd1c7;padding:13px 0}summary{cursor:pointer;font-weight:650}textarea{width:100%;margin:8px 0;background:white;border:1px solid #a5b6ae}#status{color:#ffcc97}button:disabled{opacity:.45}a{color:inherit}
+@media(max-width:650px){nav{grid-template-columns:repeat(7,1fr)}}
+</style>
+<header><b>REAL ENGINEER / FIELD TRAINING</b><span id="score"></span></header>
+<nav aria-label="Select day"></nav>
+<main></main><p id="status" role="status"></p>
+<script src="cards.js"></script>
+<script>
+const $=s=>document.querySelector(s),key='rew-v1'
+let data={},day=0
+try{data=JSON.parse(localStorage.getItem(key)||'{}')}catch{$('#status').textContent='Progress unavailable. Check browser storage.'}
+while(day<27 && data[day]?.done)day++
+function render(d){
+ day=d
+ const row=cards[d*3], saved=data[d]||{}
+ $('#score').textContent=Array.from({length:28},(_,i)=>data[i]?.done).filter(Boolean).length+' / 28 cleared'
+ $('nav').replaceChildren()
+ for(let i=0;i<28;i++){
+ const btn=document.createElement('button')
+ btn.textContent=(i+1)%7===0?'★'+(i+1):i+1
+ btn.setAttribute('aria-current',i===day)
+ btn.title=cards[i*3][0]
+ if(data[i]?.done)btn.className='won'
+ btn.onclick=()=>render(i)
+ $('nav').append(btn)
+ }
+ $('main').innerHTML='<small>'+(d<28?'DAY '+(d+1)+' / 28':'OPTIONAL')+' &nbsp; · &nbsp; 60–120 MIN</small><h1>'+row[0]+'</h1><p>'+row[1]+'</p><article><strong>Predict first. Open each clue when ready.</strong><p>Ask Codex to guide you one question at a time. Try the mission before reading the answers.</p>'+cards.slice(d*3,d*3+3).map(c=>'<details><summary>'+c[2]+'</summary>'+c[3]+'</details>').join('')+'<hr><label>My prediction, evidence and explanation<textarea rows="3" placeholder="I expected… I observed… This happened because…"></textarea></label><small style="color:#426457">Private to this browser · drafts autosave locally</small></article><footer><button id="prev">← Back</button><button id="clear"></button><button id="next">Next →</button></footer>'
+ const field=$('textarea')
+ field.value=saved.note||''
+ field.oninput=()=>save(!!saved.done)
+ $('#prev').disabled=!d
+ $('#next').disabled=d===29
+ $('#prev').onclick=()=>render(d-1)
+ $('#next').onclick=()=>render(d+1)
+ $('#clear').textContent=saved.done?'Undo completion':'I can explain it ✓'
+ $('#clear').onclick=()=>{
+ if(!field.value.trim()&&!saved.done){$('#status').textContent='Add your evidence first.';field.focus();return}
+ if(save(!saved.done))render(d)
+ }
+ function save(done){
+ const updated={...data,[d]:{note:field.value,done}}
+ try{localStorage.setItem(key,JSON.stringify(updated))}
+ catch{$('#status').textContent='Save failed. Copy your notes before leaving.';return false}
+ data=updated
+ $('#status').textContent=done?'Mission cleared.':'Saved locally.'
+ return true
+ }
+}
+render(day)
+</script></html>
+

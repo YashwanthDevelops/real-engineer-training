@@ -1,5 +1,26 @@
 # Real Engineer Workflow
 
+## Play the 28-day challenge
+
+Download the [project ZIP](https://github.com/YashwanthDevelops/real-engineer-workflow/archive/refs/heads/main.zip), extract it and open **index.html** beside **cards.js** in Edge. Keep the folder in place. Progress lives in this browser and can disappear if you move files or clear browser data. Copy important notes elsewhere.
+
+Spend 10 minutes predicting, 30–75 minutes experimenting with Codex, 15–25 minutes testing and 5–10 minutes explaining. Use disposable copies for experiments. Bring this prompt to Codex each day.
+
+> Read today's mission in cards.js. Ask me for a prediction in plain English. Wait for my answer. Give me one small experiment at a time and handle the coding. Ask me to trace the result before revealing the answer. Finish with a new example that checks whether I understood it.
+
+| Days | Skill | Boss challenge |
+| --- | --- | --- |
+| 1–7 | Follow data through the trainer | Diagnose missing progress |
+| 8–14 | Grill, specify, delegate and test | Compare two workflows |
+| 15–21 | Design and debug a local sync mock | Recover from a lost reply |
+| 22–28 | Review architecture and rehearse releases | Lead a feature from idea to rollback |
+
+Stars mark checkpoints. Complete a mission when you can explain evidence without AI. Two optional challenges follow day 28. The trainer presents exercises. You and Codex build the mock and perform the experiments separately.
+
+**Calendar note** — The 90 practice cards were created in December 2026. Their Git author dates were deliberately backdated to May 18–August 15, 2026 for the contribution calendar. The committer dates record actual creation. These dates do not represent study sessions or completed work.
+
+## Starting point
+
 I can already ship apps with AI. My goal is to explain how they work, spot weak design decisions and verify that changes actually solve the problem.
 
 ## My baseline
